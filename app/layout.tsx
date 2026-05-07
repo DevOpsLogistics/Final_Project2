@@ -1,22 +1,33 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { SessionProvider } from "next-auth/react";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const fraunces = Fraunces({
+  variable: "--font-headline",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-body",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
+
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+import QuickActions from "@/components/layout/QuickActions";
+import { SidebarProvider } from "@/lib/context/SidebarContext";
 
 export const metadata: Metadata = {
-  title: "MyShop - Mua sắm trực tuyến",
-  description: "Nền tảng mua sắm trực tuyến - Acc game, quần áo, sách và nhiều hơn nữa",
+  title: "BrewCast - Dự báo doanh thu cho quán cà phê",
+  description: "Ứng dụng trí tuệ nhân tạo để tối ưu hóa nhân sự, tồn kho và dự báo dòng tiền chính xác cho mô hình F&B.",
 };
 
 export default function RootLayout({
@@ -27,12 +38,26 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${beVietnamPro.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        />
+        <link 
+          rel="stylesheet" 
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" 
+        />
+      </head>
+      <body className="min-h-full font-body">
+        <SessionProvider>
+          <SidebarProvider>
+            <div className="grain-overlay"></div>
+            {children}
+            <QuickActions />
+          </SidebarProvider>
+        </SessionProvider>
       </body>
     </html>
   );
