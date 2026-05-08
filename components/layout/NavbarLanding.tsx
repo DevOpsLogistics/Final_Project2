@@ -11,7 +11,7 @@ export default function NavbarLanding() {
     <nav className="flex justify-between items-center w-full px-8 py-2 z-[100] bg-surface/80 backdrop-blur-md border-b border-outline-variant fixed top-0 left-0 transition-all duration-300">
       <Link href="/" className="flex items-center gap-2 group">
         <img 
-          src="/image/logo.png" 
+          src="/image/logo2.png" 
           alt="BrewCast Logo" 
           className="h-10 md:h-12 w-auto mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
         />

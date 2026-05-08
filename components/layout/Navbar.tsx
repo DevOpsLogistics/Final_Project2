@@ -35,7 +35,7 @@ export default function Navbar() {
       <div className="flex items-center gap-24">
         <Link href="/" className="flex items-center gap-4 group px-4">
           <img 
-            src="/image/logo.png" 
+            src="/image/logo2.png" 
             alt="BrewCast Logo" 
             className="h-16 w-auto group-hover:scale-105 transition-all duration-500 animate-brand-logo shrink-0"
           />

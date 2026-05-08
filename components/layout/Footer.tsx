@@ -7,7 +7,7 @@ export default function Footer() {
         <div className="col-span-1 md:col-span-1">
           <div className="flex items-center gap-2 mb-4">
             <img 
-              src="/image/logo.png" 
+              src="/image/logo2.png" 
               alt="BrewCast Logo" 
               className="h-8 w-auto mix-blend-multiply animate-brand-logo" 
             />
