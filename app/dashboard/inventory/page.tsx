@@ -13,7 +13,27 @@ export default function InventoryPage() {
     { id: 3, name: "Sữa tươi thanh trùng", unit: "L", stock: 45, minStock: 20, status: "Dồi dào" },
     { id: 4, name: "Sữa đặc có đường", unit: "lon", stock: 5, minStock: 10, status: "Cảnh báo" },
     { id: 5, name: "Đường tinh luyện", unit: "kg", stock: 25, minStock: 15, status: "Bình thường" },
+    { id: 6, name: "Syrup Vanilla", unit: "chai", stock: 8, minStock: 5, status: "Bình thường" },
+    { id: 7, name: "Syrup Caramel", unit: "chai", stock: 3, minStock: 5, status: "Cảnh báo" },
+    { id: 8, name: "Trà Đen", unit: "kg", stock: 12, minStock: 10, status: "Bình thường" },
+    { id: 9, name: "Trà Olong", unit: "kg", stock: 2, minStock: 5, status: "Sắp hết" },
+    { id: 10, name: "Bột Matcha", unit: "kg", stock: 4, minStock: 3, status: "Bình thường" },
+    { id: 11, name: "Ly nhựa 500ml", unit: "cái", stock: 2500, minStock: 1000, status: "Dồi dào" },
+    { id: 12, name: "Ly giấy 350ml", unit: "cái", stock: 450, minStock: 500, status: "Cảnh báo" },
+    { id: 13, name: "Ống hút giấy", unit: "hộp", stock: 15, minStock: 10, status: "Bình thường" },
+    { id: 14, name: "Túi chữ T", unit: "kg", stock: 3, minStock: 5, status: "Cảnh báo" },
+    { id: 15, name: "Khăn giấy khô", unit: "bịch", stock: 80, minStock: 30, status: "Dồi dào" },
   ];
+
+  const handleCreateOrder = () => {
+    const orderItems = [
+      { "Mã Hàng": "NL02", "Tên Nguyên Liệu": "Cà phê Arabica (Cầu Đất)", "Số Lượng Cần Nhập": 15, "Đơn Vị": "kg" },
+      { "Mã Hàng": "NL04", "Tên Nguyên Liệu": "Sữa đặc có đường", "Số Lượng Cần Nhập": 5, "Đơn Vị": "lon" },
+      { "Mã Hàng": "NL07", "Tên Nguyên Liệu": "Syrup Caramel", "Số Lượng Cần Nhập": 2, "Đơn Vị": "chai" },
+      { "Mã Hàng": "NL09", "Tên Nguyên Liệu": "Trà Olong", "Số Lượng Cần Nhập": 3, "Đơn Vị": "kg" },
+    ];
+    exportToExcel(orderItems, "DonNhapHang_BrewCast", "Order");
+  };
 
   return (
     <DashboardContainer>
@@ -88,7 +108,11 @@ export default function InventoryPage() {
                   <p className="text-on-surface text-sm leading-relaxed">
                     Dựa trên dự báo doanh thu tuần tới, bạn nên nhập thêm **15kg Arabica** và **5 hộp Sữa đặc** trước ngày Thứ Năm.
                   </p>
-                  <button className="mt-4 bg-primary text-on-primary text-[10px] px-4 py-2 font-bold uppercase tracking-widest rounded transition-all hover:brightness-110">
+                  <button 
+                    onClick={handleCreateOrder}
+                    className="mt-4 bg-primary text-on-primary text-[10px] px-4 py-2 font-bold uppercase tracking-widest rounded transition-all hover:brightness-110 flex items-center gap-2"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">table_chart</span>
                     TẠO ĐƠN NHẬP FILE .XLSX
                   </button>
                 </div>

@@ -1,74 +1,265 @@
 import { NextResponse } from "next/server";
-import { getCafeData } from "@/lib/excel";
+import { getCafeData, CafeRecord } from "@/lib/excel";
+
+/**
+ * API Dự đoán doanh thu quán cà phê / trà sữa
+ * 
+ * Input (9 biến theo đề bài Project 3):
+ * 1. avgPrice        - Giá trung bình 1 ly
+ * 2. customersPerDay - Lượng khách/ngày
+ * 3. location        - Vị trí (gần trường/dân cư/văn phòng)
+ * 4. hasSeating      - Có chỗ ngồi không?
+ * 5. hasDelivery     - Có delivery không?
+ * 6. staffCount      - Số nhân viên
+ * 7. allowStudentStudy - Có cho SV ngồi học lâu không?
+ * 8. area            - Diện tích quán (m2)
+ * 9. competitors     - Số đối thủ bán kính 500m
+ * 
+ * Output: Doanh thu/ngày và doanh thu/tháng
+ * 
+ * Mô hình: k-Nearest Neighbors Regression (k-NN) trên tập 301 bản ghi khảo sát thực tế
+ */
+
+// Encode biến phân loại thành số (one-hot / ordinal)
+function encodeLocation(location: string): number {
+  const normalized = location.toLowerCase();
+  if (normalized.includes('trường') || normalized.includes('truong')) return 1;
+  if (normalized.includes('dân cư') || normalized.includes('dan cu')) return 2;
+  if (normalized.includes('văn phòng') || normalized.includes('van phong')) return 3;
+  return 0;
+}
+
+// Chuẩn hóa min-max để các features có cùng scale
+function normalize(value: number, min: number, max: number): number {
+  if (max === min) return 0;
+  return (value - min) / (max - min);
+}
+
+// Tính khoảng cách Euclidean giữa 2 vector features đã chuẩn hóa
+function euclideanDistance(a: number[], b: number[]): number {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += Math.pow(a[i] - b[i], 2);
+  }
+  return Math.sqrt(sum);
+}
+
+// Chuyển 1 bản ghi thành vector 9 features (all numeric)
+function toFeatureVector(record: {
+  avgPrice: number;
+  customersPerDay: number;
+  location: string;
+  hasSeating: boolean;
+  hasDelivery: boolean;
+  staffCount: number;
+  allowStudentStudy: boolean;
+  area: number;
+  competitors: number;
+}): number[] {
+  return [
+    record.avgPrice,
+    record.customersPerDay,
+    encodeLocation(record.location),
+    record.hasSeating ? 1 : 0,
+    record.hasDelivery ? 1 : 0,
+    record.staffCount,
+    record.allowStudentStudy ? 1 : 0,
+    record.area,
+    record.competitors,
+  ];
+}
+
+// Ước tính doanh thu/ngày cho 1 bản ghi dựa trên các biến
+// Công thức: Doanh thu = Khách/ngày × Giá TB × hệ_số_điều_chỉnh
+function estimateDailyRevenue(record: CafeRecord | {
+  avgPrice: number;
+  customersPerDay: number;
+  location: string;
+  hasSeating: boolean;
+  hasDelivery: boolean;
+  staffCount: number;
+  allowStudentStudy: boolean;
+  area: number;
+  competitors: number;
+}): number {
+  let baseRevenue = record.customersPerDay * record.avgPrice;
+
+  // Điều chỉnh theo vị trí
+  const loc = record.location.toLowerCase();
+  if (loc.includes('văn phòng') || loc.includes('van phong')) {
+    baseRevenue *= 1.15; // Khu VP thường có sức chi lớn hơn
+  } else if (loc.includes('dân cư') || loc.includes('dan cu')) {
+    baseRevenue *= 1.05; // Khu dân cư ổn định
+  }
+
+  // Có chỗ ngồi → khách ở lâu hơn, chi tiêu thêm
+  if (record.hasSeating) baseRevenue *= 1.1;
+
+  // Có delivery → mở rộng tệp khách
+  if (record.hasDelivery) baseRevenue *= 1.08;
+
+  // Cho SV ngồi học → khách nhiều hơn nhưng chi tiêu thấp hơn
+  if (record.allowStudentStudy) baseRevenue *= 1.03;
+
+  // Đối thủ nhiều → chia sẻ khách hàng
+  if (record.competitors > 5) {
+    baseRevenue *= 0.92;
+  } else if (record.competitors > 10) {
+    baseRevenue *= 0.85;
+  }
+
+  return Math.round(baseRevenue);
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { footTraffic, conversionRate, avgOrderValue, marketingBudget } = body;
+    const {
+      avgPrice,
+      customersPerDay,
+      location,
+      hasSeating,
+      hasDelivery,
+      staffCount,
+      allowStudentStudy,
+      area,
+      competitors,
+    } = body;
 
-    if (!footTraffic || !conversionRate || !avgOrderValue) {
+    // Validate input
+    if (!avgPrice || !customersPerDay) {
       return NextResponse.json(
-        { error: "Vui lòng cung cấp đủ biến số đầu vào" },
+        { error: "Vui lòng cung cấp ít nhất Giá trung bình và Lượng khách/ngày" },
         { status: 400 }
       );
     }
 
-    // 1. Lấy dữ liệu thực tế từ file Excel
+    // 1. Lấy dữ liệu khảo sát thực tế từ file Excel (301 bản ghi)
     const cafeData = getCafeData();
     
     if (!cafeData || cafeData.length === 0) {
       throw new Error("Dữ liệu Excel trống");
     }
 
-    // Lấy thông tin cấu hình file để chứng minh với người dùng
     const totalRecords = cafeData.length;
     const dataSource = cafeData[0]?.dataSource || "Tập dữ liệu hệ thống";
-    const sampleHeaders = ["STT", "Vị trí", "Giá tiền", "Lượng khách", "Nhân sự", "Diện tích"];
 
-    // 2. MÔ HÌNH HỌC MÁY: k-Nearest Neighbors Regression (k-NN)
-    const userCustomersPerDay = Math.floor(footTraffic * (conversionRate / 100)) + (marketingBudget || 0) * 10;
+    // 2. CHUẨN BỊ DỮ LIỆU CHO K-NN
+    // Tính feature vectors cho tất cả bản ghi training
+    const trainingVectors = cafeData.map(cafe => toFeatureVector(cafe));
     
-    const k = 7;
-    const neighbors = cafeData
-      .map(cafe => {
-        const d1 = Math.pow(((cafe.avgPrice || 0) - avgOrderValue) / 10000, 2);
-        const d2 = Math.pow(((cafe.customersPerDay || 0) - userCustomersPerDay) / 50, 2);
-        const distance = Math.sqrt(d1 + d2);
-        return { ...cafe, distance };
-      })
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, k);
+    // Tính doanh thu ước tính cho mỗi bản ghi training
+    const trainingRevenues = cafeData.map(cafe => estimateDailyRevenue(cafe));
 
-    const totalWeight = neighbors.reduce((sum, n) => sum + (1 / (n.distance + 0.1)), 0);
-    const predictedStaff = neighbors.reduce((sum, n) => sum + (n.staffCount * (1 / (n.distance + 0.1))), 0) / totalWeight;
-    const predictedArea = neighbors.reduce((sum, n) => sum + (n.area * (1 / (n.distance + 0.1))), 0) / totalWeight;
+    // Tìm min/max cho từng feature để chuẩn hóa
+    const featureCount = trainingVectors[0].length;
+    const mins: number[] = [];
+    const maxs: number[] = [];
+    for (let f = 0; f < featureCount; f++) {
+      const vals = trainingVectors.map(v => v[f]);
+      mins.push(Math.min(...vals));
+      maxs.push(Math.max(...vals));
+    }
 
-    // 3. TÍNH TOÁN KẾT QUẢ TỪ MÔ HÌNH
-    const monthlyRevenue = userCustomersPerDay * avgOrderValue * 30;
-    const monthlyCogs = monthlyRevenue * 0.35;
-    const staffCost = Math.max(predictedStaff, 1) * 7000000;
-    const rentCost = Math.max(predictedArea, 20) * 500000;
-    const monthlyOperatingExp = staffCost + rentCost + ((marketingBudget || 0) * 1000000);
+    // Chuẩn hóa training vectors
+    const normalizedTraining = trainingVectors.map(vec =>
+      vec.map((val, i) => normalize(val, mins[i], maxs[i]))
+    );
 
-    const monthlyProfit = monthlyRevenue - monthlyCogs - monthlyOperatingExp;
-    const profitMargin = monthlyRevenue > 0 ? (monthlyProfit / monthlyRevenue) * 100 : 0;
+    // 3. K-NN REGRESSION
+    // Tạo feature vector cho dữ liệu user nhập
+    const userInput = {
+      avgPrice: Number(avgPrice),
+      customersPerDay: Number(customersPerDay),
+      location: String(location || 'Gần khu vực trường học'),
+      hasSeating: Boolean(hasSeating),
+      hasDelivery: Boolean(hasDelivery),
+      staffCount: Number(staffCount || 3),
+      allowStudentStudy: Boolean(allowStudentStudy),
+      area: Number(area || 50),
+      competitors: Number(competitors || 3),
+    };
 
-    // 4. SINH INSIGHT CHI TIẾT (CHỨNG MINH ĐÃ ĐỌC FILE)
-    const insight = `Hệ thống xác nhận đã nạp thành công file "${dataSource}" với tổng cộng ${totalRecords} bản ghi dữ liệu. Cấu trúc tệp tin bao gồm các trường chính: ${sampleHeaders.join(", ")}. Qua mô hình k-NN, AI dự báo quy mô tối ưu cho bạn là ${predictedStaff.toFixed(1)} nhân viên trên diện tích ${predictedArea.toFixed(1)}m2.`;
+    const userVector = toFeatureVector(userInput);
+    const normalizedUser = userVector.map((val, i) => normalize(val, mins[i], maxs[i]));
+
+    // Tìm k láng giềng gần nhất
+    const k = Math.min(7, totalRecords);
+    const distances = normalizedTraining.map((trainVec, idx) => ({
+      index: idx,
+      distance: euclideanDistance(normalizedUser, trainVec),
+      revenue: trainingRevenues[idx],
+      cafe: cafeData[idx],
+    }));
+
+    distances.sort((a, b) => a.distance - b.distance);
+    const neighbors = distances.slice(0, k);
+
+    // Weighted k-NN: trọng số = 1 / (distance + epsilon)
+    const epsilon = 0.001;
+    const totalWeight = neighbors.reduce((sum, n) => sum + (1 / (n.distance + epsilon)), 0);
+    
+    // Dự đoán doanh thu/ngày bằng trung bình có trọng số
+    const predictedDailyRevenue = neighbors.reduce(
+      (sum, n) => sum + (n.revenue * (1 / (n.distance + epsilon))),
+      0
+    ) / totalWeight;
+
+    // Cũng dự đoán trực tiếp từ input user
+    const userDirectRevenue = estimateDailyRevenue(userInput);
+
+    // Kết quả cuối = trung bình giữa k-NN và công thức trực tiếp (ensemble)
+    const finalDailyRevenue = Math.round((predictedDailyRevenue * 0.6) + (userDirectRevenue * 0.4));
+    const finalMonthlyRevenue = finalDailyRevenue * 30;
+
+    // 4. CHI PHÍ ƯỚC TÍNH
+    const monthlyCogs = finalMonthlyRevenue * 0.35; // Nguyên vật liệu 35%
+    const staffCost = userInput.staffCount * 7000000; // 7M/nhân viên
+    const rentCost = userInput.area * 300000; // 300k/m2 tiền thuê
+    const monthlyOperatingExp = staffCost + rentCost;
+    const monthlyProfit = finalMonthlyRevenue - monthlyCogs - monthlyOperatingExp;
+    const profitMargin = finalMonthlyRevenue > 0 ? (monthlyProfit / finalMonthlyRevenue) * 100 : 0;
+
+    // 5. SINH INSIGHT
+    const nearestCafe = neighbors[0].cafe;
+    const avgNeighborCustomers = Math.round(
+      neighbors.reduce((sum, n) => sum + n.cafe.customersPerDay, 0) / k
+    );
+
+    const insight = `Hệ thống đã phân tích ${totalRecords} bản ghi từ "${dataSource}". `
+      + `Quán gần nhất trong dữ liệu có ${nearestCafe.customersPerDay} khách/ngày tại "${nearestCafe.location}" `
+      + `(${nearestCafe.hasSeating ? 'có' : 'không có'} chỗ ngồi, ${nearestCafe.hasDelivery ? 'có' : 'không có'} delivery). `
+      + `Trung bình ${k} quán tương đồng nhất có ${avgNeighborCustomers} khách/ngày. `
+      + `${userInput.competitors > 5 ? 'Cảnh báo: Khu vực có nhiều đối thủ cạnh tranh (' + userInput.competitors + ' quán), cần chiến lược khác biệt.' : ''}`;
 
     return NextResponse.json({
-      predictedRevenue: monthlyRevenue,
-      predictedProfit: monthlyProfit,
-      cogs: monthlyCogs,
-      operatingExp: monthlyOperatingExp,
-      profitMargin: profitMargin,
+      // Doanh thu
+      predictedDailyRevenue: finalDailyRevenue,
+      predictedMonthlyRevenue: finalMonthlyRevenue,
+      // Chi phí
+      cogs: Math.round(monthlyCogs),
+      staffCost: Math.round(staffCost),
+      rentCost: Math.round(rentCost),
+      operatingExp: Math.round(monthlyOperatingExp),
+      // Lợi nhuận
+      predictedProfit: Math.round(monthlyProfit),
+      profitMargin: parseFloat(profitMargin.toFixed(1)),
+      // Thông tin model
       insight: insight,
-      modelType: "k-Nearest Neighbors Regression",
-      dataPoints: totalRecords
+      modelType: "k-Nearest Neighbors Regression (k=" + k + ")",
+      dataPoints: totalRecords,
+      // Top 3 neighbors gần nhất (để hiển thị tham khảo)
+      similarCafes: neighbors.slice(0, 3).map(n => ({
+        location: n.cafe.location,
+        customersPerDay: n.cafe.customersPerDay,
+        avgPrice: n.cafe.avgPrice,
+        area: n.cafe.area,
+        estimatedDailyRevenue: n.revenue,
+      })),
     });
-    
+
   } catch (error) {
     console.error("Predict API Error:", error);
-    return NextResponse.json({ error: "Lỗi xử lý dữ liệu Excel" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi xử lý dữ liệu" }, { status: 500 });
   }
 }

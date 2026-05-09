@@ -9,6 +9,8 @@ import { exportToExcel, exportToPDF } from "@/lib/export-utils";
 
 export default function StaffingPage() {
   const [staff, setStaff] = useState<any[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
 
   useEffect(() => {
     fetch("/api/staffing")
@@ -16,6 +18,9 @@ export default function StaffingPage() {
       .then(data => setStaff(data))
       .catch(console.error);
   }, []);
+
+  const totalPages = Math.ceil(staff.length / itemsPerPage) || 1;
+  const currentStaff = staff.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <DashboardContainer>
@@ -30,8 +35,8 @@ export default function StaffingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
             {[
-              { label: "Tổng nhân sự", value: "12", color: "text-primary" },
-              { label: "Đang làm việc", value: "4", color: "text-secondary" },
+              { label: "Tổng nhân sự", value: staff.length.toString(), color: "text-primary" },
+              { label: "Đang làm việc", value: Math.floor(staff.length / 3).toString(), color: "text-secondary" },
               { label: "Chi phí nhân sự / Doanh thu", value: "15%", color: "text-on-surface" }
             ].map((stat, i) => (
               <div key={i} className="genshin-border p-6 rounded-sm flex flex-col justify-between">
@@ -76,7 +81,7 @@ export default function StaffingPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {staff.map((s) => (
+                  {currentStaff.map((s) => (
                     <tr key={s.id} className="border-b border-[#b68d40]/10 hover:bg-primary/5 transition-colors group">
                       <td className="py-5 px-4 text-on-surface font-bold">{s.name}</td>
                       <td className="py-5 px-4 text-on-surface-variant font-mono text-sm">{s.role}</td>
@@ -91,6 +96,34 @@ export default function StaffingPage() {
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination UI */}
+            {staff.length > itemsPerPage && (
+              <div className="flex justify-between items-center mt-6 pt-6 border-t border-[#b68d40]/20 relative z-10">
+                <span className="text-label-mono text-on-surface-variant text-[10px] uppercase">
+                  Hiển thị {(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, staff.length)} / {staff.length}
+                </span>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 bg-surface-container border border-[#b68d40]/30 text-on-surface rounded-sm text-xs disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/20 transition-all font-mono"
+                  >
+                    TRƯỚC
+                  </button>
+                  <div className="flex items-center px-4 bg-surface-container-high rounded-sm text-xs font-mono text-on-surface">
+                    Trang {currentPage} / {totalPages}
+                  </div>
+                  <button 
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                    className="px-4 py-2 bg-surface-container border border-[#b68d40]/30 text-on-surface rounded-sm text-xs disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/20 transition-all font-mono"
+                  >
+                    SAU
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
           </div>
           <Footer />
