@@ -21,31 +21,33 @@ export default function LandingPage() {
         {/* Hero Section */}
         <section className="min-h-[80vh] flex flex-col md:flex-row items-stretch border-b border-outline-variant">
           <div className="w-full md:w-[60%] px-8 py-16 flex flex-col justify-center">
-            <h1 className="text-display-xl text-on-surface mb-4 whitespace-pre-line leading-tight">
+            <h1 className="text-display-xl text-on-surface mb-4 whitespace-pre-line leading-tight animate-slide-in">
               Doanh thu quán của bạn,{"\n"}dự đoán bằng dữ liệu thật.
             </h1>
-            <p className="text-body-lg text-on-surface-variant max-w-2xl mb-10">
+            <p className="text-body-lg text-on-surface-variant max-w-2xl mb-10 animate-slide-in" style={{ animationDelay: "100ms" }}>
               Ứng dụng trí tuệ nhân tạo để tối ưu hóa nhân sự, tồn kho và dự báo dòng tiền chính xác đến 95%. Biến dữ liệu thô thành lợi nhuận thực tế cho mô hình F&B.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <button className="bg-primary text-white px-10 py-4 font-label-mono text-label-mono uppercase tracking-widest hover:scale-[0.98] transition-transform rounded-[6px]">
+            <div className="flex flex-wrap gap-6 mt-4">
+              <button className="genshin-button">
                 Bắt đầu miễn phí
               </button>
               <Link
                 href="/simulator"
-                className="border hairline border-primary text-primary px-10 py-4 font-label-mono text-label-mono uppercase tracking-widest hover:bg-surface-container-low transition-all rounded-[6px] flex items-center justify-center"
+                className="genshin-border px-10 py-3.5 rounded-sm flex items-center justify-center font-label-mono text-label-mono uppercase tracking-widest text-[#ce9f43]"
               >
+                <div className="genshin-border-inner"></div>
                 Xem giả lập
               </Link>
             </div>
           </div>
           <div className="w-full md:w-[40%] relative min-h-[400px] md:min-h-0 border-l border-outline-variant">
             <img
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover animate-slide-in"
+              style={{ animationDelay: "200ms" }}
               alt="Cafe Interior"
               src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE8jCHIw_9guLowszJu0BkFLsEXkf0kdiBlfZWFr4eEdp1t2BovGHoK5_njO8c3hQr5vNcx8ZIS_NqSlc7ypCFI6I1SDIU0yn65R-n946opm3kbQNtpHAPtJVlo1ceG3EF9SDqs7hMoCxXlQxNmQRKrPUegd7Igb0uj8h7GNV4zK7Y3V6XY-uh1GKz3eJ4Kk6axL4uVGtbA5n8hZ3YeDZj7iyhtSprRO-flCJVuDTUAWeKbSJIvsZqsvNuJPAldt6fTYIHvTPQCD8"
             />
-            <div className="absolute bottom-8 left-8 bg-surface-container-low hairline p-10 max-w-sm shadow-xl rounded-xl">
+            <div className="absolute bottom-8 left-8 bg-surface-container-low/95 backdrop-blur-md p-10 max-w-sm shadow-2xl rounded-xl border border-primary/30 animate-float hover-card">
               <div className="font-label-mono text-label-mono text-primary mb-2 uppercase tracking-wider">
                 Dự báo doanh thu hôm nay
               </div>
@@ -68,7 +70,7 @@ export default function LandingPage() {
             <span className="material-symbols-outlined text-primary text-4xl mb-4">
               format_quote
             </span>
-            <blockquote className="text-headline-md italic text-on-surface leading-relaxed">
+            <blockquote className="text-headline-md italic text-on-surface leading-relaxed animate-slide-in">
               “73% chủ quán nhỏ không biết doanh thu tháng tới.”
             </blockquote>
             <div className="mt-10 font-label-mono text-label-mono text-outline uppercase tracking-widest">
@@ -128,34 +130,34 @@ export default function LandingPage() {
             <p className="text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-10">
               Nhận đề xuất cụ thể về số lượng nhân viên cần trực ca và định lượng nguyên vật liệu cần nhập, giúp giảm lãng phí đến 30%.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-10 bg-surface-container-high hairline rounded-none">
-                <span className="material-symbols-outlined text-primary text-3xl mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+              <div className="p-10 bg-surface-container-high hairline shadow-lg hover-card rounded-xl">
+                <span className="material-symbols-outlined text-primary text-4xl mb-4 animate-float">
                   groups
                 </span>
-                <div className="font-label-mono text-label-mono uppercase font-bold mb-1">
+                <div className="font-label-mono text-label-mono uppercase font-bold mb-2">
                   Nhân sự
                 </div>
                 <div className="text-body-sm text-on-surface-variant">
                   Giảm chi phí nhân công dư thừa
                 </div>
               </div>
-              <div className="p-10 bg-surface-container-high hairline rounded-xl">
-                <span className="material-symbols-outlined text-primary text-3xl mb-4">
+              <div className="p-10 bg-surface-container-high hairline shadow-lg hover-card rounded-xl">
+                <span className="material-symbols-outlined text-primary text-4xl mb-4 animate-float" style={{ animationDelay: "200ms" }}>
                   inventory_2
                 </span>
-                <div className="font-label-mono text-label-mono uppercase font-bold mb-1">
+                <div className="font-label-mono text-label-mono uppercase font-bold mb-2">
                   Kho vận
                 </div>
                 <div className="text-body-sm text-on-surface-variant">
                   Dự báo nhập hàng thông minh
                 </div>
               </div>
-              <div className="p-10 bg-surface-container-high hairline rounded-none">
-                <span className="material-symbols-outlined text-primary text-3xl mb-4">
+              <div className="p-10 bg-surface-container-high hairline shadow-lg hover-card rounded-xl">
+                <span className="material-symbols-outlined text-primary text-4xl mb-4 animate-float" style={{ animationDelay: "400ms" }}>
                   payments
                 </span>
-                <div className="font-label-mono text-label-mono uppercase font-bold mb-1">
+                <div className="font-label-mono text-label-mono uppercase font-bold mb-2">
                   Dòng tiền
                 </div>
                 <div className="text-body-sm text-on-surface-variant">

@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import Footer from "@/components/layout/Footer";
+import DashboardContainer from "@/components/layout/DashboardContainer";
+import { exportToExcel, exportToPDF } from "@/lib/export-utils";
 
 export default function MenuPerformancePage() {
   const [items, setItems] = useState<any[]>([]);
@@ -16,10 +18,7 @@ export default function MenuPerformancePage() {
   }, []);
 
   return (
-    <div className="flex bg-background h-screen overflow-hidden">
-      <Sidebar />
-      <div className="flex-1 flex flex-col min-w-0 md:ml-64">
-        <Navbar />
+    <DashboardContainer>
         <main className="flex-1 pt-32 px-0 pb-0 overflow-y-auto flex flex-col">
           <div className="flex-1 px-8 pb-24">
             <header className="mb-12">
@@ -49,7 +48,25 @@ export default function MenuPerformancePage() {
           </div>
 
           <section className="bg-surface-container-lowest p-8 rounded-2xl hairline mb-20">
-            <h3 className="text-headline-sm text-on-surface mb-6">Chi tiết thực đơn</h3>
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-headline-sm text-on-surface">Chi tiết thực đơn</h3>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => exportToExcel(items, "ThucDon_BrewCast")}
+                  className="bg-surface-container-high text-on-surface text-[10px] px-4 py-2 font-bold uppercase tracking-widest rounded border hairline hover:bg-surface-container-highest transition-all flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[14px]">table_chart</span>
+                  Excel
+                </button>
+                <button 
+                  onClick={() => exportToPDF()}
+                  className="bg-primary text-on-primary text-[10px] px-4 py-2 font-bold uppercase tracking-widest rounded shadow hover:brightness-110 transition-all flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[14px]">picture_as_pdf</span>
+                  PDF
+                </button>
+              </div>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
@@ -86,7 +103,6 @@ export default function MenuPerformancePage() {
           </div>
           <Footer />
         </main>
-      </div>
-    </div>
+    </DashboardContainer>
   );
 }

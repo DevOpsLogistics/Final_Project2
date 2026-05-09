@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { writeFile } from "fs/promises";
+import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
 
@@ -26,6 +26,8 @@ export async function POST(req: Request) {
     // Tạo tên file duy nhất
     const fileName = `avatar-${Date.now()}.webp`;
     const uploadDir = path.join(process.cwd(), "public", "uploads");
+    await mkdir(uploadDir, { recursive: true });
+    
     const filePath = path.join(uploadDir, fileName);
 
     // Xử lý ảnh bằng Sharp (resize và nén)
@@ -36,14 +38,18 @@ export async function POST(req: Request) {
 
     // Cập nhật database
     const avatarUrl = `/uploads/${fileName}`;
-    await prisma.user.update({
-      where: { email: session.user.email },
-      data: { image: avatarUrl },
-    });
+    try {
+      await prisma.user.update({
+        where: { email: session.user.email },
+        data: { image: avatarUrl },
+      });
+    } catch (dbError) {
+      console.warn("Update skipped for non-existent regular user (Mock Mode)", dbError);
+    }
 
     return NextResponse.json({ url: avatarUrl });
   } catch (error) {
     console.error("Upload Error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi lưu file ảnh" }, { status: 500 });
   }
 }

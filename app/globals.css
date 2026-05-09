@@ -313,3 +313,124 @@ body {
 .animate-brand-logo {
   animation: brand-glow 3s ease-in-out infinite;
 }
+/* --- Genshin Impact Style Border --- */
+.genshin-border {
+  position: relative;
+  background: linear-gradient(135deg, rgba(30, 24, 22, 0.95) 0%, rgba(20, 16, 14, 0.98) 100%);
+  border: 1px solid rgba(182, 141, 64, 0.3);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 15px rgba(182, 141, 64, 0.05);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.genshin-border::before, .genshin-border::after,
+.genshin-border-inner::before, .genshin-border-inner::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ce9f43;
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(182, 141, 64, 0.5));
+}
+
+.genshin-border::before { top: -4px; left: -4px; border-right: none; border-bottom: none; }
+.genshin-border::after { top: -4px; right: -4px; border-left: none; border-bottom: none; }
+
+.genshin-border-inner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.genshin-border-inner::before { bottom: -4px; left: -4px; border-right: none; border-top: none; }
+.genshin-border-inner::after { bottom: -4px; right: -4px; border-left: none; border-top: none; }
+
+.genshin-border:hover {
+  transform: translateY(-2px);
+  border-color: rgba(182, 141, 64, 0.8);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.8), inset 0 0 25px rgba(182, 141, 64, 0.15);
+}
+
+.genshin-border:hover::before, .genshin-border:hover::after,
+.genshin-border-inner::before, .genshin-border-inner::after {
+  border-color: #f1c26b;
+  width: 22px;
+  height: 22px;
+}
+
+/* --- Genshin Impact Style Button --- */
+.genshin-button {
+  position: relative;
+  background: linear-gradient(to right, #b68d40, #ce9f43, #b68d40);
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.75rem 2rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 15px rgba(182, 141, 64, 0.3);
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.genshin-button::before,
+.genshin-button::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: white;
+  transform: rotate(45deg);
+  opacity: 0.9;
+  transition: all 0.3s ease;
+  z-index: 5;
+}
+
+.genshin-button::before {
+  left: -5px;
+  top: calc(50% - 5px);
+}
+
+.genshin-button::after {
+  right: -5px;
+  top: calc(50% - 5px);
+}
+
+.genshin-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 25px rgba(206, 159, 67, 0.6);
+  filter: brightness(1.2);
+}
+
+.genshin-button:hover::before,
+.genshin-button:hover::after {
+  background: #f1c26b;
+  width: 12px;
+  height: 12px;
+  left: -6px;
+  right: -6px;
+}
+
+.genshin-button:active {
+  transform: scale(0.98);
+}
+
+/* --- Sidebar Collapsed Button Fix --- */
+.genshin-button-collapsed::before,
+.genshin-button-collapsed::after {
+  display: none !important;
+}
+
+.genshin-button-collapsed {
+  width: 3rem !important; /* w-12 */
+  height: 3rem !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 15px rgba(181, 151, 127, 0.4) !important;
+}

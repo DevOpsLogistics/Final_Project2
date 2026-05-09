@@ -1,52 +1,51 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, Suspense } from "react"
 import { authenticate, authenticateSocial } from "./actions"
 import Link from "next/link"
 import NavbarLanding from "@/components/layout/NavbarLanding"
 import Footer from "@/components/layout/Footer"
+import { useSearchParams } from "next/navigation"
 
-export default function LoginPage() {
+function LoginContent() {
   const [errorMessage, dispatch, isPending] = useActionState(authenticate, undefined);
+  const searchParams = useSearchParams();
+  const registered = searchParams.get("registered");
+  const defaultEmail = searchParams.get("email") || "";
 
   return (
-    <div className="flex flex-col min-h-screen relative overflow-x-hidden bg-surface-container-lowest">
-      <NavbarLanding />
-      
-      <div className="flex-grow flex items-center justify-center relative py-20">
-      {/* Background with subtle grain & blur */}
-      <div className="absolute inset-0 z-0">
-        <img 
-          src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=2000" 
-          alt="Coffee Background"
-          className="w-full h-full object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
-      </div>
-
-      {/* Login Card */}
-      <div className="relative z-10 w-full max-w-[400px] p-6 md:p-8 mx-4 bg-surface/80 backdrop-blur-xl border border-surface-variant rounded-2xl shadow-2xl">
+    <div className="relative z-10 w-full max-w-[400px] p-8 mx-4 genshin-border rounded-sm">
+      <div className="genshin-border-inner"></div>
+      <div className="relative z-10">
         <div className="flex justify-center mb-4">
           <Link href="/">
-            <img src="/image/logo.png" alt="BrewCast Logo" className="h-12 mix-blend-multiply" />
+            <img src="/image/logo2.png" alt="BrewCast Logo" className="h-10 animate-brand-logo" />
           </Link>
         </div>
         
-        <div className="text-center mb-5">
-          <h1 className="text-headline-md text-on-surface font-bold mb-2">Đăng nhập</h1>
-          <p className="text-body-sm text-on-surface-variant">Hệ thống dự báo trực giác cho F&B</p>
+        <div className="text-center mb-6">
+          <h1 className="text-headline-md text-on-surface font-bold mb-1 uppercase tracking-tight">Đăng nhập</h1>
+          <p className="text-body-sm text-on-surface-variant font-mono uppercase tracking-widest text-[9px]">Hệ thống AI BrewCast</p>
         </div>
+
+        {registered && (
+          <div className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg animate-fade-in text-center">
+            <p className="text-primary font-bold text-sm">🎉 Chúc mừng!</p>
+            <p className="text-on-surface text-[12px] mt-1">Tài khoản của bạn đã được tạo thành công vào MongoDB. Hãy đăng nhập ngay.</p>
+          </div>
+        )}
 
         <form action={dispatch} className="space-y-4">
           <div className="space-y-2">
-            <label className="text-label-mono text-xs uppercase tracking-widest text-on-surface-variant font-bold block" htmlFor="email">
+            <label className="text-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant font-bold block" htmlFor="email">
               Tài khoản Email
             </label>
             <input
-              className="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-on-surface rounded-md px-4 py-3 placeholder:text-on-surface-variant/50 transition-colors"
+              className="w-full bg-surface-container-low/50 border border-[#b68d40]/30 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface rounded-sm px-4 py-3 placeholder:text-on-surface-variant/30 transition-colors font-mono text-sm"
               id="email"
               type="email"
               name="email"
+              defaultValue={defaultEmail}
               placeholder="admin@brewcast.vn"
               required
             />
@@ -54,15 +53,17 @@ export default function LoginPage() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <label className="text-label-mono text-xs uppercase tracking-widest text-on-surface-variant font-bold block" htmlFor="password">
+              <label className="text-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant font-bold block" htmlFor="password">
                 Mật khẩu
               </label>
-              <Link href="/forgot-password" className="text-label-mono text-[10px] text-primary hover:text-primary-container uppercase tracking-wider transition-colors font-bold">
-                Quên mật khẩu?
+              <Link href="/forgot-password">
+               <span className="text-label-mono text-[9px] text-primary hover:text-primary-container uppercase tracking-wider transition-colors font-bold cursor-pointer">
+                 Quên mật khẩu?
+               </span>
               </Link>
             </div>
             <input
-              className="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-on-surface rounded-md px-4 py-3 placeholder:text-on-surface-variant/50 transition-colors"
+              className="w-full bg-surface-container-low/50 border border-[#b68d40]/30 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface rounded-sm px-4 py-3 placeholder:text-on-surface-variant/30 transition-colors font-mono text-sm"
               id="password"
               type="password"
               name="password"
@@ -71,13 +72,17 @@ export default function LoginPage() {
             />
           </div>
 
+          <div className="flex items-center gap-2 py-1">
+            <input type="checkbox" id="remember" className="w-4 h-4 rounded border-[#b68d40]/30 text-primary focus:ring-primary bg-surface-container" />
+            <label htmlFor="remember" className="text-[11px] text-on-surface-variant cursor-pointer select-none">Ghi nhớ đăng nhập</label>
+          </div>
+
           <div className="pt-2">
             <button
-              className="w-full bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-mono text-sm uppercase tracking-widest py-3 rounded-md transition-all flex justify-center items-center gap-2 group"
+              className="w-full genshin-button"
               disabled={isPending}
             >
               {isPending ? 'Đang xác thực...' : 'Truy cập hệ thống'}
-              {!isPending && <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>}
             </button>
           </div>
 
@@ -88,17 +93,17 @@ export default function LoginPage() {
           )}
         </form>
         
-        <div className="mt-6">
+        <div className="mt-4">
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-outline-variant"></div>
             </div>
-            <div className="relative flex justify-center text-label-mono text-[10px] uppercase">
-              <span className="bg-surface px-4 text-on-surface-variant">Hoặc đăng nhập với</span>
+            <div className="relative flex justify-center text-label-mono text-[9px] uppercase">
+              <span className="bg-surface px-4 text-on-surface-variant">Hoặc</span>
             </div>
           </div>
           
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-3 grid grid-cols-2 gap-3">
             <form action={authenticateSocial.bind(null, "google")}>
               <button className="w-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface py-3 px-4 rounded-md flex items-center justify-center gap-2 transition-colors font-medium text-body-sm">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -122,15 +127,37 @@ export default function LoginPage() {
           </div>
         </div>
           
-        <div className="mt-6 text-center pt-4">
-          <p className="text-body-sm text-on-surface-variant">
+        <div className="mt-4 text-center">
+          <p className="text-[13px] text-on-surface-variant font-mono uppercase tracking-widest text-[9px]">
             Chưa có tài khoản?{" "}
-            <Link href="/register" className="font-bold text-primary hover:text-primary-container transition-colors">
+            <Link href="/register" className="font-bold text-primary hover:text-primary-container transition-colors tracking-widest underline decoration-dashed underline-offset-4">
               Đăng ký ngay
             </Link>
           </p>
         </div>
-        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <div className="flex flex-col min-h-screen relative overflow-x-hidden bg-surface-container-lowest">
+      <NavbarLanding />
+      
+      <div className="flex-grow flex items-center justify-center relative pt-40 pb-20">
+      <div className="absolute inset-0 z-0">
+        <img 
+          src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=2000" 
+          alt="Coffee Background"
+          className="w-full h-full object-cover opacity-60"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      </div>
+
+      <Suspense fallback={<div className="genshin-border p-8"><div className="animate-pulse">Loading...</div></div>}>
+        <LoginContent />
+      </Suspense>
       </div>
       
       <Footer />

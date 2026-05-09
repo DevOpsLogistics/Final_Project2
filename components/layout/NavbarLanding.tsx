@@ -8,16 +8,14 @@ export default function NavbarLanding() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex justify-between items-center w-full px-8 py-2 z-[100] bg-surface/80 backdrop-blur-md border-b border-outline-variant fixed top-0 left-0 transition-all duration-300">
+    <nav className="flex justify-between items-center w-full px-8 py-2 z-[100] bg-[#140e0b]/95 backdrop-blur-xl shadow-xl border-b border-outline-variant fixed top-0 left-0 transition-all duration-300">
       <Link href="/" className="flex items-center gap-2 group">
         <img 
           src="/image/logo2.png" 
           alt="BrewCast Logo" 
-          className="h-10 md:h-12 w-auto mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+          className="h-12 md:h-16 w-auto group-hover:scale-105 transition-all duration-500 animate-brand-logo"
         />
-        <span className="text-headline-sm md:text-headline-md font-headline text-primary group-hover:text-primary-container transition-colors duration-300">
-          Coffee house
-        </span>
+
       </Link>
       <div className="hidden md:flex items-center gap-12">
         <Link
@@ -52,15 +50,21 @@ export default function NavbarLanding() {
         </Link>
       </div>
       <div className="flex items-center gap-4">
-        <button className="material-symbols-outlined text-on-surface-variant p-2 hover:bg-surface-container-high hover:scale-125 transition-all duration-300">
-          notifications
-        </button>
-        <button className="material-symbols-outlined text-on-surface-variant p-2 hover:bg-surface-container-high hover:scale-125 transition-all duration-300">
-          settings
-        </button>
         <Link 
           href="/dashboard"
-          className="bg-primary text-on-primary px-4 md:px-6 py-2 font-label-mono text-xs md:text-label-mono uppercase tracking-widest hover:bg-primary-container hover:scale-105 transition-all rounded-[6px]"
+          className="material-symbols-outlined flex items-center justify-center text-on-surface-variant p-2 rounded-full hover:text-primary hover:scale-125 transition-all duration-300 animate-bell"
+        >
+          notifications
+        </Link>
+        <Link 
+          href="/dashboard/settings"
+          className="material-symbols-outlined flex items-center justify-center text-on-surface-variant p-2 rounded-full hover:text-primary hover:scale-125 transition-all duration-300 animate-gear"
+        >
+          settings
+        </Link>
+        <Link 
+          href="/dashboard"
+          className="genshin-button ml-2"
         >
           {pathname?.includes('/dashboard') ? 'Đã đăng nhập' : 'Vào Dashboard'}
         </Link>

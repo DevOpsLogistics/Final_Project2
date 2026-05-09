@@ -1,23 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-
-const SHOPS = [
-  { id: 1, name: "Hanoi Central Cafe", area: "Hoàn Kiếm" },
-  { id: 2, name: "Saigon Riverside Brew", area: "Quận 1" },
-  { id: 3, name: "Da Nang Beach Side", area: "Sơn Trà" },
-];
-
 import { useSidebar } from "@/lib/context/SidebarContext";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [selectedShop, setSelectedShop] = useState(SHOPS[0]);
+  const [selectedShop, setSelectedShop] = useState({ id: 1, name: "Hanoi Central Cafe", address: "Hoàn Kiếm" });
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const { isCollapsed } = useSidebar();
+  
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  const SHOPS = [
+    { id: 1, name: "Hanoi Central Cafe", address: "Hoàn Kiếm" },
+    { id: 2, name: "Saigon Riverside", address: "Quận 1" },
+    { id: 3, name: "Da Nang Beachside", address: "Ngũ Hành Sơn" },
+  ];
+
+  useEffect(() => {
+    const fetchNotifs = async () => {
+      try {
+        const res = await fetch('/api/notifications');
+        if (res.ok) {
+          const data = await res.json();
+          setNotifications(data.notifications || []);
+        }
+      } catch (e) {}
+    };
+    fetchNotifs();
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch('/api/notifications/simulate', { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.notification) {
+            setNotifications(prev => [data.notification, ...prev]);
+            const audio = new Audio('/ting.mp3');
+            audio.volume = 0.5;
+            audio.play().catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }, 120000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const markAllAsRead = async () => {
+    await fetch('/api/notifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'markAsRead' })
+    });
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+  };
 
   const navLinks = [
     { name: "Dashboard", href: "/dashboard" },
@@ -59,7 +101,6 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-4">
-        {/* Shop Selector Dropdown */}
         <div className="relative">
           <button 
             onClick={() => setIsSelectorOpen(!isSelectorOpen)}
@@ -91,7 +132,7 @@ export default function Navbar() {
                     )}
                   >
                     <span className="text-body-md font-bold text-on-surface">{shop.name}</span>
-                    <span className="text-[10px] text-on-surface-variant uppercase">{shop.area}</span>
+                    <span className="text-[10px] text-on-surface-variant uppercase">{shop.address}</span>
                   </button>
                 ))}
               </div>
@@ -99,13 +140,45 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button className="p-2 rounded-full hover:bg-surface-container-high transition-all">
-            <span className="material-symbols-outlined text-on-surface-variant animate-bell">notifications</span>
+        <div className="flex items-center gap-2 relative">
+          <button 
+            onClick={() => setIsNotifOpen(!isNotifOpen)}
+            className="p-2 rounded-full text-on-surface-variant hover:text-primary transition-all relative group"
+          >
+            <span className="material-symbols-outlined max-w-fit flex items-center justify-center animate-bell">notifications</span>
+            {unreadCount > 0 && (
+              <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full animate-pulse-glow" />
+            )}
           </button>
-          <button className="p-2 rounded-full hover:bg-surface-container-high transition-all">
-            <span className="material-symbols-outlined text-on-surface-variant animate-gear">settings</span>
-          </button>
+          
+          {isNotifOpen && (
+            <div className="absolute top-12 right-0 w-80 bg-[#1a1412] border border-[#ce9f43]/30 rounded-xl shadow-2xl z-[60] overflow-hidden animate-float flex flex-col max-h-[400px]">
+              <div className="p-4 border-b border-[#ce9f43]/10 flex justify-between items-center bg-[#1a1412]">
+                <p className="text-label-mono text-[10px] text-on-surface-variant uppercase">Thông báo</p>
+                {unreadCount > 0 && (
+                  <button onClick={markAllAsRead} className="text-[10px] text-primary hover:underline">
+                    Đánh dấu đã đọc
+                  </button>
+                )}
+              </div>
+              <div className="overflow-y-auto flex-1 p-2 space-y-1">
+                {notifications.length === 0 ? (
+                  <div className="p-4 text-center text-sm text-white/50">Không có thông báo mới</div>
+                ) : (
+                  notifications.map((n) => (
+                    <div key={n.id} className={clsx("p-3 rounded-lg text-sm transition-colors", n.isRead ? "opacity-40" : "bg-white/5 border-l-2 border-[#ce9f43]")}>
+                      <p className="font-bold text-white text-xs">{n.title}</p>
+                      <p className="text-white/70 mt-1 text-[11px] leading-relaxed">{n.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          <Link href="/dashboard/settings" title="Hồ sơ & Cài đặt" className="p-2 rounded-full text-on-surface-variant hover:text-primary transition-all group">
+            <span className="material-symbols-outlined max-w-fit flex items-center justify-center animate-bell">settings</span>
+          </Link>
         </div>
       </div>
     </header>

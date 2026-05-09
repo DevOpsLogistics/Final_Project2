@@ -11,6 +11,7 @@ export const authConfig = {
       if (user) {
         token.id = user.id;
         token.name = user.name;
+        token.email = user.email; // explicitly copy email
         token.picture = user.image;
       }
       if (trigger === "update" && session?.user) {
@@ -23,6 +24,7 @@ export const authConfig = {
       if (session.user && token) {
         session.user.id = token.id as string;
         session.user.name = token.name as string;
+        session.user.email = token.email as string; // copy email
         session.user.image = token.picture as string;
       }
       return session;

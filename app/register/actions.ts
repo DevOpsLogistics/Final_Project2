@@ -48,6 +48,6 @@ export async function registerUser(
     return { error: "Lỗi hệ thống. Vui lòng thử lại sau." }
   }
 
-  // Chuyển hướng người dùng về trang đăng nhập với thông báo
-  redirect("/login?registered=true")
+  // Chuyển hướng người dùng về trang đăng nhập với thông báo và pre-fill email
+  redirect(`/login?registered=true&email=${encodeURIComponent(email)}`)
 }

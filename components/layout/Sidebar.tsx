@@ -29,14 +29,17 @@ export default function Sidebar() {
     )}>
       <div>
         <div className={clsx(
-          "flex border-b border-outline-variant transition-all duration-500 h-20",
-          isCollapsed ? "flex-col items-center justify-center gap-2" : "flex-row items-center justify-between pr-2"
+          "flex border-b border-outline-variant transition-all duration-500",
+          isCollapsed ? "flex-col items-center justify-center py-6 h-auto gap-4" : "flex-row items-center justify-between px-4 h-20"
         )}>
           <Link href="/dashboard/settings" className={clsx(
-            "flex items-center hover:bg-surface-container-high transition-all group overflow-hidden",
-            isCollapsed ? "px-0 justify-center" : "px-6 py-4 gap-4"
+            "flex items-center hover:bg-surface-container-high transition-all group overflow-hidden rounded-lg",
+            isCollapsed ? "p-0" : "p-2 gap-3"
           )}>
-            <div className="w-10 h-10 bg-primary-container text-on-primary-container flex items-center justify-center font-bold rounded-sm group-hover:scale-110 transition-transform shrink-0 overflow-hidden">
+            <div className={clsx(
+              "bg-primary-container text-on-primary-container flex items-center justify-center font-bold transition-all duration-500 shrink-0 overflow-hidden",
+              isCollapsed ? "w-10 h-10 rounded-full shadow-lg" : "w-10 h-10 rounded-sm"
+            )}>
               {session?.user?.image ? (
                 <img src={session.user.image} alt="User Avatar" className="w-full h-full object-cover" />
               ) : (
@@ -44,11 +47,11 @@ export default function Sidebar() {
               )}
             </div>
             {!isCollapsed && (
-              <div className="overflow-hidden animate-slide-in">
+              <div className="overflow-hidden animate-slide-in max-w-[120px]">
                 <div className="font-bold text-body-md text-[#e6d9cd] truncate group-hover:text-primary transition-colors">
                   {session?.user?.name || "Người dùng"}
                 </div>
-                <div className="text-label-mono text-[10px] uppercase text-on-surface-variant truncate">
+                <div className="text-label-mono text-[9px] uppercase text-on-surface-variant truncate">
                   {session?.user?.email || "Chưa gửi email"}
                 </div>
               </div>
@@ -57,8 +60,8 @@ export default function Sidebar() {
           <button 
             onClick={toggleSidebar}
             className={clsx(
-              "hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant flex items-center justify-center",
-              isCollapsed ? "w-10 h-10" : "p-1.5"
+              "hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant flex items-center justify-center shadow-sm",
+              isCollapsed ? "w-10 h-10" : "w-8 h-8"
             )}
           >
             <span className="material-symbols-outlined text-[20px]">
@@ -94,18 +97,21 @@ export default function Sidebar() {
         <Link 
           href="/simulator" 
           className={clsx(
-            "bg-primary text-on-primary py-3 font-bold mb-8 flex items-center justify-center gap-2 rounded-md hover:bg-primary-container transition-all animate-pulse-glow overflow-hidden",
-            isCollapsed ? "w-12 mx-auto" : "w-full"
+            "genshin-button py-2 px-0 mb-8 flex items-center justify-center gap-2",
+            isCollapsed ? "w-12 mx-auto genshin-button-collapsed" : "w-full"
           )}
         >
           <span className="material-symbols-outlined">add</span>
           {!isCollapsed && <span className="animate-slide-in">Dự báo mới</span>}
         </Link>
         <div className="space-y-1">
-          <Link href="#" className={clsx("flex items-center text-on-surface-variant py-2 hover:text-primary transition-colors", isCollapsed ? "justify-center" : "gap-4 px-4")}>
+          <button 
+            onClick={() => alert("Help Center đang được xây dựng bởi nhà lữ hành Paimon! Vui lòng quay lại sau.")}
+            className={clsx("flex items-center text-on-surface-variant py-2 hover:text-primary transition-colors w-full", isCollapsed ? "justify-center" : "gap-4 px-4")}
+          >
             <span className="material-symbols-outlined">help_outline</span>
             {!isCollapsed && <span className="font-label-mono text-label-mono animate-slide-in">Help Center</span>}
-          </Link>
+          </button>
           <button 
             onClick={() => signOut({ callbackUrl: '/login' })}
             className={clsx("w-full flex items-center text-on-surface-variant py-2 hover:text-error transition-colors", isCollapsed ? "justify-center" : "gap-4 px-4")}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
@@ -23,6 +24,8 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 import QuickActions from "@/components/layout/QuickActions";
+import FloatingContact from "@/components/shared/FloatingContact";
+import GenshinLoader from "@/components/shared/GenshinLoader";
 import { SidebarProvider } from "@/lib/context/SidebarContext";
 
 export const metadata: Metadata = {
@@ -38,6 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${beVietnamPro.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
       <head>
@@ -48,7 +52,7 @@ export default function RootLayout({
         <link 
           rel="stylesheet" 
           href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Outfit:wght@300;400;600;700&display=swap" 
-        />
+          />
         <link 
           rel="stylesheet" 
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" 
@@ -56,10 +60,14 @@ export default function RootLayout({
       </head>
       <body className="min-h-full font-body">
         <SessionProvider>
+          <Suspense fallback={null}>
+            <GenshinLoader />
+          </Suspense>
           <SidebarProvider>
             <div className="grain-overlay"></div>
             {children}
             <QuickActions />
+            <FloatingContact />
           </SidebarProvider>
         </SessionProvider>
       </body>

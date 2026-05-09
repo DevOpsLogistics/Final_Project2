@@ -5,6 +5,8 @@ import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import Footer from "@/components/layout/Footer";
 import DashboardContainer from "@/components/layout/DashboardContainer";
+import { exportToExcel, exportToPDF } from "@/lib/export-utils";
+import AnimatedNumber from "@/components/shared/AnimatedNumber";
 
 export default function RevenueAnalysisPage() {
   const [data, setData] = useState({
@@ -37,17 +39,36 @@ export default function RevenueAnalysisPage() {
     <DashboardContainer>
       <main className={`flex-1 pt-32 px-0 pb-0 overflow-y-auto transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'} flex flex-col`}>
         <div className="flex-1 px-8 pb-24">
-            <header className="mb-12">
-              <h1 className="text-display-md text-on-surface font-bold uppercase tracking-tight">Phân tích doanh thu</h1>
-              <p className="text-body-md text-on-surface-variant font-mono uppercase tracking-widest mt-2">
-                Dự báo dòng tiền & Các chỉ số tài chính AI
-              </p>
+            <header className="mb-12 flex justify-between items-end">
+              <div>
+                <h1 className="text-display-md text-on-surface font-bold uppercase tracking-tight">Phân tích doanh thu</h1>
+                <p className="text-body-md text-on-surface-variant font-mono uppercase tracking-widest mt-2">
+                  Dự báo dòng tiền & Các chỉ số tài chính AI
+                </p>
+              </div>
+              <div className="flex gap-3 relative z-20">
+                <button 
+                  onClick={() => exportToExcel([data.revenue], "DoanhThu_Forecast", "Financial")}
+                  className="bg-surface-container-high text-on-surface text-[10px] px-6 py-2.5 font-bold uppercase tracking-widest rounded-sm border border-[#b68d40]/40 hover:bg-primary/20 transition-all flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[16px]">table_chart</span>
+                  Xuất Excel
+                </button>
+                <button 
+                  onClick={() => exportToPDF([data.revenue], "Dự báo doanh thu tháng", "Financial")}
+                  className="bg-primary text-on-primary text-[10px] px-6 py-2.5 font-bold uppercase tracking-widest rounded-sm shadow-[0_0_15px_rgba(182,141,64,0.3)] hover:brightness-110 transition-all flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                  Xuất PDF
+                </button>
+              </div>
             </header>
 
-            <div className="grid grid-cols-12 gap-6">
+            <div className="grid grid-cols-12 gap-8">
               {/* Revenue Forecast Chart */}
-              <section className="col-span-12 lg:col-span-8 bg-surface-container-lowest hairline p-10 flex flex-col justify-between min-h-[480px] rounded-lg hover-card">
-                <div>
+              <section className="col-span-12 lg:col-span-8 genshin-border p-10 flex flex-col justify-between min-h-[480px] rounded-sm">
+                <div className="genshin-border-inner"></div>
+                <div className="relative z-10 w-full">
                   <div className="flex justify-between items-start mb-10">
                     <div>
                       <h2 className="text-headline-md text-on-surface">Biểu đồ dự báo 30 ngày</h2>
@@ -94,73 +115,83 @@ export default function RevenueAnalysisPage() {
               </section>
 
               {/* Impact Factors */}
-              <section className="col-span-12 lg:col-span-4 bg-surface-container-lowest hairline p-10 rounded-lg hover-card">
-                <h2 className="text-headline-md text-[24px] text-on-surface mb-6">
-                  Tác nhân chính
-                </h2>
-                <p className="text-body-sm text-on-surface-variant mb-6">Các yếu tố biến động doanh thu</p>
-                <div className="space-y-10">
-                  {[
-                    { label: "Thời tiết (Mưa)", lift: "+24.5%", width: "85%", color: "bg-primary" },
-                    { label: "Sự kiện khu vực", lift: "+12.2%", width: "42%", color: "bg-primary" },
-                    { label: "Giá nhập khẩu", lift: "-5.8%", width: "15%", color: "bg-error", negative: true },
-                    { label: "Ads Campaign", lift: "+8.1%", width: "28%", color: "bg-primary" },
-                  ].map((item) => (
-                    <div key={item.label} className="space-y-2">
-                      <div className="flex justify-between items-end">
-                        <span className="text-label-mono uppercase text-[10px]">{item.label}</span>
-                        <span className={`text-number-display text-body-sm font-bold ${item.negative ? 'text-error' : 'text-primary'}`}>
-                          {item.lift}
-                        </span>
+              <section className="col-span-12 lg:col-span-4 genshin-border p-10 rounded-sm">
+                <div className="genshin-border-inner"></div>
+                <div className="relative z-10">
+                  <h2 className="text-headline-md text-[24px] text-on-surface mb-6">
+                    Tác nhân chính
+                  </h2>
+                  <p className="text-body-sm text-on-surface-variant mb-6 font-mono uppercase tracking-widest text-[10px]">Các yếu tố biến động</p>
+                  <div className="space-y-10">
+                    {[
+                      { label: "Thời tiết (Mưa)", lift: "+24.5%", width: "85%", color: "bg-primary" },
+                      { label: "Sự kiện khu vực", lift: "+12.2%", width: "42%", color: "bg-primary" },
+                      { label: "Giá nhập khẩu", lift: "-5.8%", width: "15%", color: "bg-error", negative: true },
+                      { label: "Ads Campaign", lift: "+8.1%", width: "28%", color: "bg-primary" },
+                    ].map((item) => (
+                      <div key={item.label} className="space-y-2">
+                        <div className="flex justify-between items-end">
+                          <span className="text-label-mono uppercase text-[10px]">{item.label}</span>
+                          <span className={`text-number-display text-body-sm font-bold ${item.negative ? 'text-error' : 'text-primary'}`}>
+                            {item.lift}
+                          </span>
+                        </div>
+                        <div className={`w-full h-1.5 bg-surface-variant/20 flex ${item.negative ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`${item.color} h-full`} style={{ width: item.width }}></div>
+                        </div>
                       </div>
-                      <div className={`w-full h-1.5 bg-surface-variant/20 flex ${item.negative ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`${item.color} h-full`} style={{ width: item.width }}></div>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </section>
 
               {/* Benchmark */}
-              <section className="col-span-12 lg:col-span-12 mb-20 bg-surface-container-lowest p-10 hairline rounded-lg hover-card">
-                <div className="flex justify-between items-center mb-10">
-                  <h2 className="text-headline-md text-[24px] text-on-surface">Hiệu suất tài chính so với thị trường</h2>
-                  <span className="px-3 py-1 bg-primary/20 text-primary text-label-mono text-[10px] tracking-tighter rounded border border-primary/30">
-                    TOP 5% QUẬN
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                    <div className="p-6 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-center items-center text-center">
-                        <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">ROI Dự kiến</span>
-                        <span className="text-display-sm text-primary font-bold">32.4%</span>
-                    </div>
-                    <div className="p-6 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-center items-center text-center">
-                        <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">Giá trị TB/Đơn</span>
-                        <span className="text-display-sm text-primary font-bold">58.000đ</span>
-                    </div>
-                    <div className="p-6 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-center items-center text-center">
-                        <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">Điểm hòa vốn</span>
-                        <span className="text-display-sm text-secondary font-bold">Ngày 18</span>
-                    </div>
-                </div>
-                
-                <div className="mt-12">
-                   <div className="w-full h-4 bg-surface-variant/20 rounded-full relative overflow-hidden">
-                      <div className="absolute left-[72%] top-0 bottom-0 w-1 bg-on-surface z-10 shadow-[0_0_10px_rgba(255,255,255,0.3)]"></div>
-                      <div className="h-full bg-primary" style={{ width: "72%" }}></div>
-                    </div>
-                    <div className="flex justify-between text-label-mono text-on-surface-variant uppercase mt-4 text-[10px] tracking-widest">
-                        <span>Min Quận</span>
-                        <span>Trung Bình Quận</span>
-                        <span>Cơ sở của bạn (Top 72%)</span>
-                        <span>Max Quận</span>
-                    </div>
+              <section className="col-span-12 lg:col-span-12 mb-20 genshin-border p-10 rounded-sm">
+                <div className="genshin-border-inner"></div>
+                <div className="relative z-10">
+                  <div className="flex justify-between items-center mb-10">
+                    <h2 className="text-headline-md text-[24px] text-on-surface font-bold">Hiệu suất tài chính so với thị trường</h2>
+                    <span className="px-3 py-1 bg-primary/20 text-primary text-label-mono text-[10px] tracking-tighter rounded border border-primary/30">
+                      TOP 5% QUẬN
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                      <div className="p-6 bg-surface-container-low/40 rounded-sm border border-[#b68d40]/20 flex flex-col justify-center items-center text-center hover:bg-primary/5 transition-all">
+                          <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">ROI Dự kiến</span>
+                          <span className="text-display-sm text-primary font-bold">
+                            <AnimatedNumber value={32.4} suffix="%" decimals={1} />
+                          </span>
+                      </div>
+                      <div className="p-6 bg-surface-container-low/40 rounded-sm border border-[#b68d40]/20 flex flex-col justify-center items-center text-center hover:bg-primary/5 transition-all">
+                          <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">Giá trị TB/Đơn</span>
+                          <span className="text-display-sm text-primary font-bold">
+                            <AnimatedNumber value={58000} suffix="đ" />
+                          </span>
+                      </div>
+                      <div className="p-6 bg-surface-container-low/40 rounded-sm border border-[#b68d40]/20 flex flex-col justify-center items-center text-center hover:bg-primary/5 transition-all">
+                          <span className="text-label-mono text-on-surface-variant uppercase text-xs mb-2">Điểm hòa vốn</span>
+                          <span className="text-display-sm text-secondary font-bold">Ngày 18</span>
+                      </div>
+                  </div>
+                  
+                  <div className="mt-12">
+                     <div className="w-full h-4 bg-surface-variant/20 rounded-full relative overflow-hidden">
+                        <div className="absolute left-[72%] top-0 bottom-0 w-1 bg-on-surface z-10 shadow-[0_0_10px_rgba(255,255,255,0.3)]"></div>
+                        <div className="h-full bg-primary" style={{ width: "72%" }}></div>
+                      </div>
+                      <div className="flex justify-between text-label-mono text-on-surface-variant uppercase mt-4 text-[10px] tracking-widest">
+                          <span>Min Quận</span>
+                          <span>Trung Bình Quận</span>
+                          <span>Cơ sở của bạn (Top 72%)</span>
+                          <span>Max Quận</span>
+                      </div>
+                  </div>
                 </div>
               </section>
             </div>
-          </div>
-          <Footer />
-        </main>
+        </div>
+        <Footer />
+      </main>
     </DashboardContainer>
   );
 }

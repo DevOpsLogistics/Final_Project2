@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
       <div className="relative z-10 w-full max-w-[400px] p-6 md:p-8 mx-4 bg-surface/80 backdrop-blur-xl border border-surface-variant rounded-2xl shadow-2xl">
         <div className="flex justify-center mb-4">
           <Link href="/">
-            <img src="/image/logo.png" alt="BrewCast Logo" className="h-12 mix-blend-multiply" />
+            <img src="/image/logo2.png" alt="BrewCast Logo" className="h-12" />
           </Link>
         </div>
         

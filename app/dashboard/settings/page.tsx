@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import Footer from "@/components/layout/Footer";
+import DashboardContainer from "@/components/layout/DashboardContainer";
 import { useSession } from "next-auth/react";
 
 export default function SettingsPage() {
@@ -22,8 +23,25 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-    if (session?.user?.name) {
-      setName(session.user.name);
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch("/api/user/settings");
+        if (res.ok) {
+          const data = await res.json();
+          setName(data.name || session?.user?.name || "");
+          setStoreName(data.storeName || "Hanoi Central Cafe");
+          setStoreAddress(data.storeAddress || "123 Phố Huế, Hai Bà Trưng, Hà Nội");
+          if (data.notifications) {
+            setNotifications(data.notifications);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to fetch settings", e);
+      }
+    };
+
+    if (session?.user) {
+      fetchSettings();
     }
   }, [session]);
 
@@ -35,23 +53,25 @@ export default function SettingsPage() {
     setMessage("");
 
     try {
-      const res = await fetch("/api/user/update", {
+      // 1. Lưu tên
+      const resProfile = await fetch("/api/user/update", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
 
-      const data = await res.json();
+      // 2. Lưu Cửa hàng + Preferences
+      const resSettings = await fetch("/api/user/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeName, storeAddress, notifications }),
+      });
 
-      if (res.ok) {
-        await update({ 
-          ...session,
-          user: { ...session?.user, name: name }
-        });
-        setMessage("✅ Cập nhật thông tin thành công!");
-        window.location.reload();
+      if (resProfile.ok && resSettings.ok) {
+        await update({ ...session, user: { ...session?.user, name } });
+        setMessage("✅ Đã đồng bộ cấu hình vào Hệ thống MongoDB!");
       } else {
-        setMessage(`❌ Lỗi: ${data.error || "Không thể cập nhật"}`);
+        setMessage(`❌ Lỗi cập nhật, có thể kết nối đứt đoạn.`);
       }
     } catch (error) {
       setMessage("❌ Lỗi kết nối server.");
@@ -93,10 +113,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex bg-background h-screen overflow-hidden">
-      <Sidebar />
-      <div className="flex-1 flex flex-col min-w-0 md:ml-64">
-        <Navbar />
+    <DashboardContainer>
         <main className="flex-1 pt-32 px-0 pb-0 overflow-y-auto flex flex-col">
           <div className="flex-1 px-8 pb-24">
             <header className="mb-12">
@@ -106,9 +123,9 @@ export default function SettingsPage() {
               </p>
             </header>
 
-            <div className="max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               {/* Cột trái: Hồ sơ & Gói dịch vụ */}
-              <div className="lg:col-span-4 space-y-8">
+              <div className="lg:col-span-4 space-y-8 sticky top-8">
                 <div className="bg-surface-container-low p-8 rounded-2xl hairline flex flex-col items-center">
                   <div className="relative group">
                     {session?.user?.image ? (
@@ -131,9 +148,10 @@ export default function SettingsPage() {
                   <h2 className="text-headline-sm text-on-surface text-center mb-1">{name}</h2>
                   <p className="text-label-mono text-on-surface-variant uppercase text-[10px] mb-6">Chủ cửa hàng</p>
                   
-                  <button className="w-full py-2 border border-outline rounded-lg text-label-mono text-xs uppercase hover:bg-surface-container-high transition-all">
+                  <label className="w-full py-2 border border-outline rounded-lg text-label-mono text-xs uppercase hover:bg-surface-container-high transition-all text-center cursor-pointer block">
                     Chỉnh sửa ảnh
-                  </button>
+                    <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
+                  </label>
                 </div>
 
                 <div className="bg-[#2a1d19] p-8 rounded-2xl border border-primary/30 relative overflow-hidden">
@@ -148,89 +166,77 @@ export default function SettingsPage() {
               </div>
 
               {/* Cột phải: Form cài đặt */}
-              <div className="lg:col-span-8 space-y-10">
+              <form onSubmit={handleUpdateProfile} className="lg:col-span-8 space-y-8 flex flex-col">
                 {/* Section 1: Personal info */}
-                <section className="bg-surface-container-lowest p-10 rounded-2xl hairline">
+                <section className="bg-surface-container-lowest p-8 rounded-2xl hairline">
                   <div className="flex items-center gap-4 mb-8">
                     <span className="material-symbols-outlined text-primary">person</span>
                     <h3 className="text-headline-sm text-on-surface">Thông tin cá nhân</h3>
                   </div>
-                  <form onSubmit={handleUpdateProfile} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-label-mono text-xs uppercase text-on-surface-variant">Họ và tên</label>
-                        <input 
-                          type="text" 
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-label-mono text-xs uppercase text-on-surface-variant">Email</label>
-                        <input 
-                          type="email" 
-                          value={session?.user?.email || ""} 
-                          disabled
-                          className="w-full bg-surface-container-low border-none p-4 rounded-lg text-on-surface-variant opacity-50 cursor-not-allowed"
-                        />
-                      </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-label-mono text-xs uppercase text-on-surface-variant">Họ và tên</label>
+                      <input 
+                        type="text" 
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none"
+                      />
                     </div>
-                    {message && (
-                      <div className={`p-4 rounded-lg text-sm ${message.includes("thành công") ? 'bg-secondary-container text-secondary' : 'bg-error-container text-error'}`}>
-                        {message}
-                      </div>
-                    )}
-                    <button 
-                      type="submit"
-                      disabled={isSaving}
-                      className="bg-primary text-on-primary px-10 py-3 rounded-lg font-label-mono text-xs uppercase tracking-widest hover:brightness-110 transition-all disabled:opacity-50"
-                    >
-                      {isSaving ? "Đang lưu..." : "Cập nhật hồ sơ"}
-                    </button>
-                  </form>
+                    <div className="space-y-2">
+                      <label className="text-label-mono text-xs uppercase text-on-surface-variant">Email</label>
+                      <input 
+                        type="email" 
+                        value={session?.user?.email || ""} 
+                        disabled
+                        className="w-full bg-surface-container-low border-none p-4 rounded-lg text-on-surface-variant opacity-50 cursor-not-allowed"
+                      />
+                    </div>
+                  </div>
                 </section>
 
                 {/* Section 2: Store info */}
-                <section className="bg-surface-container-lowest p-10 rounded-2xl hairline">
+                <section className="bg-surface-container-lowest p-8 rounded-2xl hairline">
                   <div className="flex items-center gap-4 mb-8">
                     <span className="material-symbols-outlined text-primary">storefront</span>
                     <h3 className="text-headline-sm text-on-surface">Chi tiết cửa hàng</h3>
                   </div>
                   <div className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="text-label-mono text-xs uppercase text-on-surface-variant">Tên cửa hàng</label>
-                      <input 
-                        type="text" 
-                        value={storeName}
-                        onChange={(e) => setStoreName(e.target.value)}
-                        className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-label-mono text-xs uppercase text-on-surface-variant">Địa chỉ kinh doanh</label>
-                      <textarea 
-                        value={storeAddress}
-                        onChange={(e) => setStoreAddress(e.target.value)}
-                        className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none h-24 resize-none"
-                      />
+                    <div className="grid grid-cols-1 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-label-mono text-xs uppercase text-on-surface-variant">Tên cửa hàng</label>
+                        <input 
+                          type="text" 
+                          value={storeName}
+                          onChange={(e) => setStoreName(e.target.value)}
+                          className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-label-mono text-xs uppercase text-on-surface-variant">Địa chỉ kinh doanh</label>
+                        <textarea 
+                          value={storeAddress}
+                          onChange={(e) => setStoreAddress(e.target.value)}
+                          className="w-full bg-surface-container-high border-none p-4 rounded-lg focus:ring-1 focus:ring-primary outline-none h-24 resize-none"
+                        />
+                      </div>
                     </div>
                   </div>
                 </section>
 
                 {/* Section 3: Notifications */}
-                <section className="bg-surface-container-lowest p-10 rounded-2xl hairline">
-                  <div className="flex items-center gap-4 mb-8">
+                <section className="bg-surface-container-lowest p-8 rounded-2xl hairline">
+                  <div className="flex items-center gap-4 mb-6">
                     <span className="material-symbols-outlined text-primary">notifications_active</span>
                     <h3 className="text-headline-sm text-on-surface">Thông báo & Cảnh báo</h3>
                   </div>
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                     {[
                       { key: 'forecast', label: 'Báo cáo dự báo hàng ngày', desc: 'Nhận tóm tắt doanh thu dự kiến vào mỗi 7h sáng.' },
                       { key: 'inventory', label: 'Cảnh báo tồn kho thấp', desc: 'Thông báo khi nguyên liệu còn dưới mức tối thiểu.' },
                       { key: 'marketing', label: 'Gợi ý khuyến mãi AI', desc: 'Nhận thông báo khi AI tìm thấy cơ hội tăng doanh thu.' },
                     ].map((pref) => (
-                      <div key={pref.key} className="flex items-center justify-between p-4 hover:bg-surface-container-low rounded-xl transition-colors">
+                      <div key={pref.key} className="flex items-center justify-between p-4 bg-surface-container-low rounded-xl border border-transparent hover:border-outline-variant transition-all">
                         <div className="max-w-[80%]">
                           <p className="text-on-surface font-bold text-sm mb-1 uppercase tracking-wider">{pref.label}</p>
                           <p className="text-on-surface-variant text-xs">{pref.desc}</p>
@@ -250,26 +256,45 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Section 4: Security */}
-                <section className="bg-surface-container-lowest mb-20 p-10 rounded-2xl hairline">
-                  <div className="flex items-center gap-4 mb-8">
+                <section className="bg-surface-container-lowest p-8 rounded-2xl hairline">
+                  <div className="flex items-center gap-4 mb-6">
                     <span className="material-symbols-outlined text-error">security</span>
                     <h3 className="text-headline-sm text-on-surface">Bảo mật & Tài khoản</h3>
                   </div>
                   <div className="flex flex-wrap gap-4">
-                    <button className="border border-outline text-on-surface px-8 py-3 rounded-lg font-label-mono text-[10px] uppercase tracking-widest hover:bg-surface-container-low transition-all">
+                    <button type="button" className="border border-outline text-on-surface px-8 py-3 rounded-lg font-label-mono text-[10px] uppercase tracking-widest hover:bg-surface-container-low transition-all">
                       Đổi mật khẩu
                     </button>
-                    <button className="border border-error/50 text-error px-8 py-3 rounded-lg font-label-mono text-[10px] uppercase tracking-widest hover:bg-error/10 transition-all">
+                    <button type="button" className="border border-error/50 text-error px-8 py-3 rounded-lg font-label-mono text-[10px] uppercase tracking-widest hover:bg-error/10 transition-all">
                       Xóa dữ liệu cửa hàng
                     </button>
                   </div>
                 </section>
-              </div>
+
+                {/* Action Bar */}
+                <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-outline-variant">
+                  {message ? (
+                    <div className={`p-4 rounded-lg text-sm flex-1 ${message.includes("thành công") || message.includes("MongoDB") ? 'bg-secondary-container/50 text-secondary' : 'bg-error-container/50 text-error'}`}>
+                      {message}
+                    </div>
+                  ) : (
+                    <div className="flex-1 text-on-surface-variant text-sm">
+                      Đảm bảo thông tin cửa hàng chính xác để AI dự báo tốt nhất.
+                    </div>
+                  )}
+                  <button 
+                    type="submit"
+                    disabled={isSaving}
+                    className="bg-primary text-on-primary px-12 py-4 rounded-xl font-label-mono text-sm font-bold uppercase tracking-widest hover:brightness-110 hover:-translate-y-1 transition-all disabled:opacity-50 disabled:hover:translate-y-0 w-full sm:w-auto shadow-lg shadow-primary/20"
+                  >
+                    {isSaving ? "Đang lưu..." : "Lưu tất cả thay đổi"}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
           <Footer />
         </main>
-      </div>
-    </div>
+    </DashboardContainer>
   );
 }

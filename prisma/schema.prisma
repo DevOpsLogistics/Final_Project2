@@ -19,7 +19,13 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  // Cài đặt thông báo
+  notifyForecast   Boolean   @default(true)
+  notifyInventory  Boolean   @default(true)
+  notifyMarketing  Boolean   @default(false)
+
   shops         Shop[]
+  notifications Notification[]
 }
 
 model Account {
@@ -91,4 +97,16 @@ model Prediction {
 
   shopId          String   @db.ObjectId
   shop            Shop     @relation(fields: [shopId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  message   String
+  type      String   // "forecast" | "inventory" | "marketing" | "system"
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

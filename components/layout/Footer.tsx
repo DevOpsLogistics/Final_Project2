@@ -9,11 +9,8 @@ export default function Footer() {
             <img 
               src="/image/logo2.png" 
               alt="BrewCast Logo" 
-              className="h-8 w-auto mix-blend-multiply animate-brand-logo" 
+              className="h-8 w-auto animate-brand-logo" 
             />
-            <span className="font-headline text-lg font-bold tracking-tight text-primary animate-brand-text">
-              BrewCast
-            </span>
           </div>
           <p className="text-[11px] text-on-surface-variant leading-relaxed">
             Hệ thống AI dự báo doanh thu và quản trị tối ưu cho mô hình F&B chuyên nghiệp.
